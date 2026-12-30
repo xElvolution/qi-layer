@@ -14,7 +14,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });
@@ -26,16 +26,16 @@ export function useTheme() {
 const queryClient = new QueryClient();
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem("qi-theme") as Theme | null;
-      const initial: Theme = stored === "light" || stored === "dark" ? stored : "dark";
+      const initial: Theme = stored === "light" || stored === "dark" ? stored : "light";
       setThemeState(initial);
       document.documentElement.setAttribute("data-theme", initial);
     } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.setAttribute("data-theme", "light");
     }
   }, []);
 
@@ -45,7 +45,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem("qi-theme", t);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   };
 

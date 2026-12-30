@@ -1,56 +1,57 @@
 @import "tailwindcss";
 
-:root,
-[data-theme="dark"] {
-  --bg: #060608;
-  --bg-elevated: #0c0d11;
-  --bg-card: #111319;
-  --bg-card-hover: #161922;
-  --bg-subtle: rgba(255, 255, 255, 0.035);
-  --ink: #f4efe6;
-  --ink-muted: #9e988c;
-  --ink-faint: #676259;
-  --gold: #d6b25e;
-  --gold-bright: #f2d28b;
-  --gold-soft: rgba(214, 178, 94, 0.14);
-  --jade: #2ec492;
-  --jade-soft: rgba(46, 196, 146, 0.14);
-  --crimson: #e05a52;
-  --crimson-soft: rgba(224, 90, 82, 0.14);
-  --border: rgba(244, 239, 230, 0.09);
-  --border-gold: rgba(214, 178, 94, 0.24);
-  --shadow-museum: 0 24px 80px rgba(0, 0, 0, 0.65);
-  --stage-glow: radial-gradient(ellipse 65% 45% at 50% 60%, rgba(214, 178, 94, 0.14), rgba(46, 196, 146, 0.06) 45%, transparent 75%);
-  color-scheme: dark;
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/InterTight.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
+:root,
 [data-theme="light"] {
-  --bg: #f5f0e6;
-  --bg-elevated: #ede6d8;
-  --bg-card: #faf7f0;
-  --bg-card-hover: #ffffff;
-  --bg-subtle: rgba(21, 19, 16, 0.04);
-  --ink: #151310;
-  --ink-muted: #595348;
-  --ink-faint: #847c6f;
-  --gold: #9a7220;
-  --gold-bright: #7d5a12;
-  --gold-soft: rgba(154, 114, 32, 0.13);
-  --jade: #147a59;
-  --jade-soft: rgba(20, 122, 89, 0.12);
-  --crimson: #b53531;
-  --crimson-soft: rgba(181, 53, 49, 0.11);
-  --border: rgba(21, 19, 16, 0.11);
-  --border-gold: rgba(154, 114, 32, 0.3);
-  --shadow-museum: 0 20px 60px rgba(21, 19, 16, 0.09);
-  --stage-glow: radial-gradient(ellipse 65% 45% at 50% 60%, rgba(154, 114, 32, 0.14), rgba(20, 122, 89, 0.06) 45%, transparent 75%);
+  --bg: #e7dbc1;
+  --bg-paper: #f7f3ea;
+  --bg-elevated: #efe8d8;
+  --bg-subtle: rgba(23, 19, 15, 0.045);
+  --ink: #17130f;
+  --ink-muted: #554c40;
+  --ink-faint: #847868;
+  --vermilion: #b3271e;
+  --vermilion-hover: #961e16;
+  --vermilion-soft: rgba(179, 39, 30, 0.10);
+  --jade: #1c6b4f;
+  --jade-soft: rgba(28, 107, 79, 0.10);
+  --gold: #a67c24;
+  --gold-bright: #f0c35a;
+  --border: rgba(23, 19, 15, 0.13);
+  --border-strong: rgba(23, 19, 15, 0.24);
   color-scheme: light;
 }
 
+[data-theme="dark"] {
+  --bg: #0e0d0b;
+  --bg-paper: #11100e;
+  --bg-elevated: #181613;
+  --bg-subtle: rgba(244, 237, 224, 0.055);
+  --ink: #f3ece0;
+  --ink-muted: #a69d8e;
+  --ink-faint: #6f675b;
+  --vermilion: #d94136;
+  --vermilion-hover: #e55348;
+  --vermilion-soft: rgba(217, 65, 54, 0.14);
+  --jade: #3eb88a;
+  --jade-soft: rgba(62, 184, 138, 0.14);
+  --gold: #e6ba5c;
+  --gold-bright: #f0c35a;
+  --border: rgba(243, 236, 224, 0.12);
+  --border-strong: rgba(243, 236, 224, 0.22);
+  color-scheme: dark;
+}
+
 @theme inline {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Inter Tight", "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -69,52 +70,27 @@ body {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.045em;
 }
 
 .font-ui {
   font-family: var(--font-sans);
 }
 
-.font-code {
-  font-family: var(--font-mono);
+/* Dark mode ink-black silk treatment for parchment art layers */
+[data-theme="dark"] .silk-art-layer {
+  filter: invert(0.91) hue-rotate(180deg) brightness(0.76) contrast(1.15) saturate(0.82);
 }
 
-/* Archival hairline grid background */
-.museum-grid {
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-/* Museum placard styling */
-.placard {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-museum);
-}
-
-.placard-gold {
-  background: var(--bg-card);
-  border: 1px solid var(--border-gold);
-  box-shadow: var(--shadow-museum);
-}
-
-/* Subtle selection */
-::selection {
-  background: var(--gold-soft);
-  color: var(--ink);
+[data-theme="dark"] .silk-hero-bg {
+  filter: invert(0.93) hue-rotate(180deg) brightness(0.55) contrast(1.22) saturate(0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

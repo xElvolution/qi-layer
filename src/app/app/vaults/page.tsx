@@ -2,147 +2,108 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Lock, ShieldCheck, Snowflake } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PREVIEW_VAULTS, formatUsd } from "@/lib/data";
+import { VerifiedSeal } from "@/components/BrandMark";
 
 export default function VaultsPage() {
   const totalTvl = PREVIEW_VAULTS.reduce((sum, v) => sum + v.tvlUsd, 0);
+  const totalAgents = PREVIEW_VAULTS.reduce((sum, v) => sum + v.activeAgents, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-5xl space-y-12">
+      {/* Header */}
+      <div className="space-y-3">
+        <VerifiedSeal label="Preview mode · X Layer Mainnet" />
+        <h1 className="font-display text-[2.8rem] leading-[0.94] sm:text-[3.8rem]">
+          Sovereign Vaults
+        </h1>
+        <p className="max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
+          Deposit USDC or OKB behind a hash-based SLH-DSA cold seal. Agents trade from approved rules while principal stays yours.
+        </p>
+      </div>
+
+      {/* Big simple stats - hairline divided, no boxes */}
+      <div
+        className="grid grid-cols-1 gap-8 border-y py-8 sm:grid-cols-3"
+        style={{ borderColor: "var(--border)" }}
+      >
         <div>
-          <h1 className="font-ui text-2xl font-semibold tracking-tight">
-            Sovereign Vaults
-          </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-            Deposit assets for liquid qShares while keeping principal locked behind SLH-DSA cold authority.
-          </p>
-        </div>
-        <span
-          className="rounded-full border px-3 py-1 text-xs font-code"
-          style={{
-            borderColor: "var(--border-gold)",
-            background: "var(--gold-soft)",
-            color: "var(--gold)",
-          }}
-        >
-          Sample Preview Data
-        </span>
-      </div>
-
-      {/* Calm summary strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Preview Total Value Locked
+          <div className="font-display text-[2.6rem] leading-none">
+            {formatUsd(totalTvl)}
           </div>
-          <div className="mt-2 font-ui text-2xl font-semibold">{formatUsd(totalTvl)}</div>
-          <div className="mt-1 text-xs" style={{ color: "var(--ink-faint)" }}>
-            Across 3 sovereign vaults
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Total value sealed (preview)
           </div>
         </div>
-
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Cold Authority Scheme
+        <div>
+          <div className="font-display text-[2.6rem] leading-none" style={{ color: "var(--vermilion)" }}>
+            {PREVIEW_VAULTS.length}
           </div>
-          <div className="mt-2 font-ui text-2xl font-semibold" style={{ color: "var(--gold)" }}>
-            SLH-DSA-128s
-          </div>
-          <div className="mt-1 text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-            Precompile 0x786c...0101
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Active SLH-DSA vaults
           </div>
         </div>
-
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Quantum Freeze Status
+        <div>
+          <div className="font-display text-[2.6rem] leading-none">
+            {totalAgents}
           </div>
-          <div className="mt-2 flex items-center gap-2 font-ui text-2xl font-semibold" style={{ color: "var(--jade)" }}>
-            <ShieldCheck className="h-5 w-5" />
-            All Active
-          </div>
-          <div className="mt-1 text-xs" style={{ color: "var(--ink-faint)" }}>
-            Zero emergency freezes triggered
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Authorized trading agents
           </div>
         </div>
       </div>
 
-      {/* Vault cards */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* Vault rows - calm hairline editorial list */}
+      <div className="divide-y border-b" style={{ borderColor: "var(--border)" }}>
         {PREVIEW_VAULTS.map((vault) => {
-          const capPct = Math.min(100, Math.round((vault.tvlUsd / vault.depositCapUsd) * 100));
+          const fillPct = Math.min(100, Math.round((vault.tvlUsd / vault.depositCapUsd) * 100));
           return (
-            <Link
-              key={vault.id}
-              href={`/app/vaults/${vault.id}`}
-              className="placard group block rounded-xl p-5 sm:p-6 transition-all hover:border-[var(--gold)]"
-            >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                <div className="space-y-2 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className="flex h-8 w-8 items-center justify-center rounded-lg"
-                      style={{ background: "var(--gold-soft)", color: "var(--gold)" }}
-                    >
-                      <Lock className="h-4 w-4" />
-                    </span>
-                    <h2 className="font-ui text-lg font-semibold">{vault.name}</h2>
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-[11px] font-code"
-                      style={{ background: "var(--jade-soft)", color: "var(--jade)" }}
-                    >
-                      {vault.shareToken}
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-code"
-                      style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
-                    >
-                      <Snowflake className="h-3 w-3" />
-                      {vault.frozen ? "Frozen" : "Unfrozen"}
-                    </span>
+            <div key={vault.id} className="py-8 first:pt-2">
+              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+                <div className="max-w-xl space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="font-display text-[1.75rem] leading-tight">
+                      {vault.name}
+                    </h2>
+                    {vault.slhDsaVerified && <VerifiedSeal label="SLH-DSA sealed" />}
                   </div>
-                  <p className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                  <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-muted)" }}>
                     {vault.description}
                   </p>
-                  <div className="text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-                    Cold Root: {vault.coldKeyFingerprint} · {vault.activeAgents} linked agent{vault.activeAgents > 1 ? "s" : ""}
+                  <div className="pt-1 text-xs" style={{ color: "var(--ink-faint)" }}>
+                    Cold seal {vault.coldKeyFingerprint} · {vault.feeSummary}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-6 shrink-0">
+                <div className="flex flex-wrap items-end gap-8 lg:flex-nowrap lg:text-right">
                   <div>
-                    <div className="text-[11px] font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-                      Preview TVL
+                    <div className="font-display text-2xl leading-none">
+                      {formatUsd(vault.tvlUsd)}
                     </div>
-                    <div className="font-ui text-lg font-semibold">{formatUsd(vault.tvlUsd)}</div>
-                    <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
-                      <div className="h-full rounded-full" style={{ width: `${capPct}%`, background: "var(--gold)" }} />
+                    <div className="mt-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
+                      {fillPct}% of {formatUsd(vault.depositCapUsd)} cap
                     </div>
                   </div>
-
                   <div>
-                    <div className="text-[11px] font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-                      Est. Yield
-                    </div>
-                    <div className="font-ui text-lg font-semibold" style={{ color: "var(--jade)" }}>
+                    <div className="font-display text-2xl leading-none" style={{ color: "var(--vermilion)" }}>
                       {vault.apyEstimate}
                     </div>
-                    <div className="text-[11px] font-code" style={{ color: "var(--ink-faint)" }}>
+                    <div className="mt-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
                       1 {vault.shareToken} = {vault.exchangeRate} {vault.asset}
                     </div>
                   </div>
-
-                  <span
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-transform group-hover:translate-x-0.5"
-                    style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+                  <Link
+                    href={`/app/vaults/${vault.id}`}
+                    className="inline-flex shrink-0 whitespace-nowrap shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[6px] px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+                    style={{ background: "var(--ink)", color: "var(--bg-paper)" }}
                   >
+                    Open Vault
                     <ArrowUpRight className="h-4 w-4" />
-                  </span>
+                  </Link>
                 </div>
               </div>
-            </Link>
+            </div>
           );
         })}
       </div>

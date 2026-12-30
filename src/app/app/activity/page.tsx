@@ -1,109 +1,73 @@
 "use client";
 
 import React, { useState } from "react";
-import { ExternalLink, ShieldCheck } from "lucide-react";
-import { PREVIEW_ACTIVITY, type ActivityItem } from "@/lib/data";
+import { ExternalLink } from "lucide-react";
+import { PREVIEW_ACTIVITY } from "@/lib/data";
+import { VerifiedSeal } from "@/components/BrandMark";
 
-const FILTERS: Array<"All" | ActivityItem["category"]> = [
-  "All",
-  "Vault",
-  "Policy",
-  "Trade",
-  "Pulse",
-];
+const CATEGORIES = ["All", "Vault", "Policy", "Trade", "Pulse"] as const;
 
 export default function ActivityPage() {
-  const [filter, setFilter] = useState<"All" | ActivityItem["category"]>("All");
-
-  const items =
+  const [filter, setFilter] = useState<(typeof CATEGORIES)[number]>("All");
+  const rows =
     filter === "All"
       ? PREVIEW_ACTIVITY
-      : PREVIEW_ACTIVITY.filter((item) => item.category === filter);
+      : PREVIEW_ACTIVITY.filter((a) => a.category === filter);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-ui text-2xl font-semibold tracking-tight">
-            Protocol Activity
-          </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-            Post-quantum verified operations linking directly to X Layer mainnet precompiles on OKLink.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {FILTERS.map((f) => {
-            const active = filter === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFilter(f)}
-                className="rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer"
-                style={{
-                  borderColor: active ? "var(--gold)" : "var(--border)",
-                  background: active ? "var(--gold-soft)" : "transparent",
-                  color: active ? "var(--ink)" : "var(--ink-muted)",
-                }}
-              >
-                {f}
-              </button>
-            );
-          })}
-        </div>
+    <div className="max-w-5xl space-y-12">
+      <div className="space-y-3">
+        <VerifiedSeal label="On-chain verification log · Preview" />
+        <h1 className="font-display text-[2.8rem] leading-[0.94] sm:text-[3.8rem]">
+          Activity
+        </h1>
+        <p className="max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
+          Every vault deposit, policy update, agent execution, and Pulse buyback intent carries a post-quantum signature verified on X Layer.
+        </p>
       </div>
 
-      <div className="placard rounded-xl divide-y" style={{ borderColor: "var(--border)" }}>
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5"
-            style={{ borderColor: "var(--border)" }}
+      <div className="flex flex-wrap gap-6 border-b pb-3 text-sm font-semibold" style={{ borderColor: "var(--border)" }}>
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setFilter(cat)}
+            className="cursor-pointer transition-colors"
+            style={{
+              color: filter === cat ? "var(--vermilion)" : "var(--ink-muted)",
+            }}
           >
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="rounded px-2 py-0.5 text-[11px] font-code"
-                  style={{
-                    background:
-                      item.precompile === "ML-DSA-65"
-                        ? "var(--jade-soft)"
-                        : "var(--gold-soft)",
-                    color:
-                      item.precompile === "ML-DSA-65"
-                        ? "var(--jade)"
-                        : "var(--gold)",
-                  }}
-                >
-                  {item.precompile}
-                </span>
-                <span className="text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-                  {item.category} · {item.timestamp}
-                </span>
-                <span
-                  className="rounded-full border px-2 py-0.5 text-[10px] font-code"
-                  style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
-                >
-                  {item.status}
-                </span>
-              </div>
-              <div className="text-sm font-medium">{item.title}</div>
-              <div className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                {item.detail}
-              </div>
-            </div>
+            {cat}
+          </button>
+        ))}
+      </div>
 
-            <div className="flex items-center gap-4 shrink-0">
-              <span className="font-code text-xs font-semibold">{item.amount}</span>
+      <div className="divide-y border-b" style={{ borderColor: "var(--border)" }}>
+        {rows.map((item) => (
+          <div key={item.id} className="flex flex-col justify-between gap-4 py-6 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-semibold text-base">{item.title}</span>
+                <VerifiedSeal label={item.precompile} />
+              </div>
+              <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
+                {item.detail}
+              </p>
+            </div>
+            <div className="flex items-center gap-5 sm:text-right">
+              <div>
+                <div className="font-semibold text-sm">{item.amount}</div>
+                <div className="text-xs" style={{ color: "var(--ink-faint)" }}>
+                  {item.timestamp}
+                </div>
+              </div>
               <a
                 href={item.explorerUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-code transition-colors hover:border-[var(--gold)]"
-                style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+                className="inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4"
+                style={{ color: "var(--ink-muted)" }}
               >
-                <ShieldCheck className="h-3.5 w-3.5" style={{ color: "var(--jade)" }} />
                 OKLink
                 <ExternalLink className="h-3 w-3" />
               </a>

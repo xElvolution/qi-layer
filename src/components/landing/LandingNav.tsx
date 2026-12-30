@@ -1,66 +1,88 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { BrandMark, ThemeToggle } from "@/components/BrandMark";
 
-const NAV_LINKS = [
-  { label: "Chronicle", href: "#chronicle" },
-  { label: "X Layer", href: "#xlayer" },
-  { label: "Architecture", href: "#architecture" },
-  { label: "Economics", href: "#economics" },
+const LINKS = [
+  { label: "Chronicle", href: "#era-seals" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Security", href: "#security" },
 ];
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
+  const [onDarkFinale, setOnDarkFinale] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const finale = document.getElementById("era-qi");
+      if (!finale) return;
+      const rect = finale.getBoundingClientRect();
+      setOnDarkFinale(rect.top <= 44 && rect.bottom >= 44);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const fg = onDarkFinale ? "#f8f2e6" : "var(--ink)";
+  const btnBg = onDarkFinale ? "#f8f2e6" : "var(--ink)";
+  const btnFg = onDarkFinale ? "#0a0a0a" : "var(--bg-paper)";
 
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md transition-colors"
-      style={{
-        borderColor: "var(--border)",
-        background: "color-mix(in srgb, var(--bg) 78%, transparent)",
-      }}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+    <header className="fixed top-0 left-0 right-0 z-40 transition-colors duration-300">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-6 sm:px-12 lg:px-16">
         <Link href="/" className="focus:outline-none">
-          <BrandMark />
+          <span style={{ color: fg }} className="font-display text-[30px] leading-none tracking-[-0.045em]">
+            QI
+          </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
-          {NAV_LINKS.map((item) => (
+        <nav className="hidden md:flex items-center gap-9 text-[15px] font-medium">
+          {LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm tracking-wide transition-colors hover:opacity-100 opacity-75"
-              style={{ color: "var(--ink)" }}
+              className="transition-opacity hover:opacity-65"
+              style={{ color: fg }}
             >
               {item.label}
             </a>
           ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
+          <ThemeToggle className={onDarkFinale ? "!border-white/25 !text-[#f8f2e6]" : ""} />
           <Link
             href="/app"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium tracking-wider uppercase transition-transform hover:scale-[1.02]"
-            style={{
-              background: "var(--ink)",
-              color: "var(--bg)",
-            }}
+            className="inline-flex items-center justify-center rounded-[6px] px-5 py-2.5 text-[15px] font-semibold transition-opacity hover:opacity-85"
+            style={{ background: btnBg, color: btnFg }}
           >
             Open App
-            <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
+        </nav>
 
+        <div className="flex items-center gap-2.5 md:hidden">
+          <ThemeToggle className={onDarkFinale ? "!border-white/25 !text-[#f8f2e6]" : ""} />
+          <Link
+            href="/app"
+            className="inline-flex items-center justify-center rounded-[6px] px-3.5 py-2 text-sm font-semibold"
+            style={{ background: btnBg, color: btnFg }}
+          >
+            Open App
+          </Link>
           <button
             type="button"
+            aria-label="Toggle navigation"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-            className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-full border cursor-pointer"
-            style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border cursor-pointer"
+            style={{
+              borderColor: onDarkFinale ? "rgba(255,255,255,0.25)" : "var(--border)",
+              color: fg,
+            }}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -69,34 +91,24 @@ export function LandingNav() {
 
       {open && (
         <div
-          className="md:hidden border-t px-5 py-5 space-y-4"
+          className="md:hidden border-b px-6 py-5"
           style={{
+            background: "var(--bg-paper)",
             borderColor: "var(--border)",
-            background: "var(--bg-elevated)",
           }}
         >
-          <div className="flex flex-col gap-3">
-            {NAV_LINKS.map((item) => (
+          <div className="flex flex-col gap-4 text-base font-medium">
+            {LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="text-base font-medium py-1"
                 style={{ color: "var(--ink)" }}
               >
                 {item.label}
               </a>
             ))}
           </div>
-          <Link
-            href="/app"
-            onClick={() => setOpen(false)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium tracking-wider uppercase"
-            style={{ background: "var(--ink)", color: "var(--bg)" }}
-          >
-            Open App
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
         </div>
       )}
     </header>

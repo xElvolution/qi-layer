@@ -1,163 +1,113 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Flame, ShieldCheck } from "lucide-react";
 import { PREVIEW_PROPOSALS, formatUsd } from "@/lib/data";
+import { VerifiedSeal } from "@/components/BrandMark";
 
 export default function PulsePage() {
-  const [votedIds, setVotedIds] = useState<Record<string, string>>({});
+  const [votedIds, setVotedIds] = useState<string[]>([]);
 
-  const handleVote = (id: string) => {
-    const mockSig = `mldsa65:0x${Math.random().toString(16).slice(2, 10)}...${Math.random()
-      .toString(16)
-      .slice(2, 6)}`;
-    setVotedIds((prev) => ({ ...prev, [id]: mockSig }));
-  };
+  const totalBuybacks = PREVIEW_PROPOSALS.reduce((s, p) => s + p.buybackAmountUsd, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-5xl space-y-12">
+      <div className="space-y-3">
+        <VerifiedSeal label="Community buybacks · Preview" />
+        <h1 className="font-display text-[2.8rem] leading-[0.94] sm:text-[3.8rem]">
+          QI Pulse
+        </h1>
+        <p className="max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
+          Execution and performance fees accumulate in the Pulse treasury. Holders sign ML-DSA-65 buyback intents to direct protocol profits.
+        </p>
+      </div>
+
+      <div
+        className="grid grid-cols-1 gap-8 border-y py-8 sm:grid-cols-3"
+        style={{ borderColor: "var(--border)" }}
+      >
         <div>
-          <h1 className="font-ui text-2xl font-semibold tracking-tight">
-            QI Pulse Buybacks
-          </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-            Agent execution fees flow into the Pulse pool. Holders sign gasless ML-DSA-65 intents to trigger buybacks and policy updates.
-          </p>
-        </div>
-        <span
-          className="rounded-full border px-3 py-1 text-xs font-code"
-          style={{
-            borderColor: "var(--border-gold)",
-            background: "var(--gold-soft)",
-            color: "var(--gold)",
-          }}
-        >
-          Preview Governance
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-            Preview Buyback Pool
+          <div className="font-display text-[2.6rem] leading-none">
+            {formatUsd(totalBuybacks)}
           </div>
-          <div className="mt-2 font-ui text-2xl font-semibold" style={{ color: "var(--gold)" }}>
-            $30,550
-          </div>
-          <div className="mt-1 text-xs" style={{ color: "var(--ink-faint)" }}>
-            Funded by 0.3% execution &amp; 10% perf fees
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Proposed buyback volume (preview)
           </div>
         </div>
-
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-            Intent Signature Scheme
+        <div>
+          <div className="font-display text-[2.6rem] leading-none" style={{ color: "var(--vermilion)" }}>
+            0.3%
           </div>
-          <div className="mt-2 font-ui text-2xl font-semibold" style={{ color: "var(--jade)" }}>
-            ML-DSA-65
-          </div>
-          <div className="mt-1 text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-            Gasless relayer to 0x786c...0100
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Execution fee routed to Pulse
           </div>
         </div>
-
-        <div className="placard rounded-xl p-5">
-          <div className="text-xs font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-            Active Proposals
-          </div>
-          <div className="mt-2 font-ui text-2xl font-semibold">2 Open</div>
-          <div className="mt-1 text-xs" style={{ color: "var(--ink-faint)" }}>
-            1 completed preview epoch
+        <div>
+          <div className="font-display text-[2.6rem] leading-none">10%</div>
+          <div className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+            Realized copy-trade performance fee
           </div>
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="divide-y border-b" style={{ borderColor: "var(--border)" }}>
         {PREVIEW_PROPOSALS.map((prop) => {
-          const votedSig = votedIds[prop.id];
-          const votes = prop.votesFor + (votedSig ? 1 : 0);
+          const voted = votedIds.includes(prop.id);
+          const votes = prop.votesFor + (voted ? 1 : 0);
           const pct = Math.min(100, Math.round((votes / prop.quorumTarget) * 100));
-          const isOpen = prop.status.startsWith("Voting Open");
 
           return (
-            <div key={prop.id} className="placard rounded-xl p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1.5 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Flame className="h-4 w-4" style={{ color: "var(--gold)" }} />
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-[11px] font-code"
-                      style={{
-                        background: isOpen ? "var(--jade-soft)" : "var(--gold-soft)",
-                        color: isOpen ? "var(--jade)" : "var(--gold)",
-                      }}
-                    >
-                      {prop.status}
-                    </span>
-                    <span className="text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-                      {prop.endsIn}
-                    </span>
+            <div key={prop.id} className="py-8 first:pt-2 space-y-5">
+              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                <div className="max-w-2xl space-y-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="font-display text-2xl">{prop.title}</h2>
+                    <VerifiedSeal label={prop.scheme} />
                   </div>
-                  <h2 className="font-ui text-lg font-semibold">{prop.title}</h2>
-                  <p className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                  <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-muted)" }}>
                     {prop.summary}
                   </p>
                 </div>
 
-                {prop.buybackAmountUsd > 0 && (
-                  <div className="text-right shrink-0">
-                    <div className="text-[11px] font-code uppercase" style={{ color: "var(--ink-muted)" }}>
-                      Buyback Allocation
-                    </div>
-                    <div className="font-ui text-xl font-semibold" style={{ color: "var(--gold)" }}>
-                      {formatUsd(prop.buybackAmountUsd)}
-                    </div>
+                <div className="text-left lg:text-right">
+                  <div className="font-display text-2xl" style={{ color: "var(--vermilion)" }}>
+                    {formatUsd(prop.buybackAmountUsd)}
                   </div>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-code" style={{ color: "var(--ink-muted)" }}>
-                  <span>Quorum Progress</span>
-                  <span>
-                    {votes} / {prop.quorumTarget} intents ({pct}%)
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{ width: `${pct}%`, background: "var(--jade)" }}
-                  />
+                  <div className="text-xs mt-1" style={{ color: "var(--ink-muted)" }}>
+                    {prop.targetToken} · {prop.endsIn}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-code" style={{ color: "var(--ink-faint)" }}>
-                  <ShieldCheck className="h-3.5 w-3.5" style={{ color: "var(--jade)" }} />
-                  Verified via {prop.scheme}
-                </span>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex-1 max-w-md space-y-1.5">
+                  <div className="flex justify-between text-xs" style={{ color: "var(--ink-muted)" }}>
+                    <span>{votes.toLocaleString()} / {prop.quorumTarget.toLocaleString()} votes</span>
+                    <span>{pct}% quorum</span>
+                  </div>
+                  <div className="h-1.5 w-full" style={{ background: "var(--border)" }}>
+                    <div
+                      className="h-full transition-all"
+                      style={{ width: `${pct}%`, background: "var(--vermilion)" }}
+                    />
+                  </div>
+                </div>
 
-                {isOpen && (
-                  votedSig ? (
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-code"
-                      style={{ background: "var(--jade-soft)", color: "var(--jade)" }}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      Preview Signed ({votedSig})
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleVote(prop.id)}
-                      className="rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wider cursor-pointer"
-                      style={{ background: "var(--ink)", color: "var(--bg)" }}
-                    >
-                      Sign ML-DSA-65 Intent (Preview)
-                    </button>
-                  )
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVotedIds((prev) =>
+                      prev.includes(prop.id) ? prev : [...prev, prop.id]
+                    )
+                  }
+                  disabled={voted}
+                  className="rounded-[6px] px-5 py-2.5 text-sm font-semibold transition-opacity cursor-pointer disabled:opacity-55"
+                  style={{
+                    background: voted ? "var(--border-strong)" : "var(--vermilion)",
+                    color: voted ? "var(--ink)" : "#faf5ea",
+                  }}
+                >
+                  {voted ? "Intent Signed (Preview)" : "Sign Buyback Intent (Preview)"}
+                </button>
               </div>
             </div>
           );

@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
-import "@fontsource/cormorant-garamond/600-italic.css";
 import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/500.css";
 import "@fontsource/space-grotesk/600.css";
 import "@fontsource/space-grotesk/700.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "QI (气) | Post-Quantum AI Agent Finance on X Layer",
+  title: "QI (气) | The Chronicle of Qi",
   description:
-    "The Chronicle of Qi. Sovereign post-quantum vaults, zero-trust AI trading agents, and community buybacks built on X Layer mainnet.",
+    "AI agents that trade for you, without ever holding your money. Post-quantum vaults, signed agent rules, and community buybacks on X Layer.",
 };
 
 const themeScript = `
@@ -26,7 +19,7 @@ const themeScript = `
     if (t === 'light' || t === 'dark') {
       document.documentElement.setAttribute('data-theme', t);
     } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   } catch (e) {}
 })();
@@ -38,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

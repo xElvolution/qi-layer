@@ -1,65 +1,113 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/Providers";
 
-export function BrandMark({ compact = false }: { compact?: boolean }) {
+export function BrandMark({
+  compact = false,
+  withSeal = false,
+}: {
+  compact?: boolean;
+  withSeal?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <span
-        className="relative flex h-8 w-8 items-center justify-center rounded-sm border transition-colors"
+        className="font-display text-[30px] leading-none tracking-[-0.045em]"
+        style={{ color: "var(--ink)" }}
+      >
+        QI
+      </span>
+      {withSeal && !compact && <RedSealStamp size={22} animate={false} />}
+    </span>
+  );
+}
+
+export function RedSealStamp({
+  size = 56,
+  label = "气",
+  rotate = -4,
+  animate = true,
+  delay = 0,
+  className = "",
+}: {
+  size?: number;
+  label?: string;
+  rotate?: number;
+  animate?: boolean;
+  delay?: number;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  const shouldAnimate = animate && !reduced;
+
+  const inner = (
+    <span
+      className={`inline-flex items-center justify-center select-none ${className}`}
+      style={{
+        width: size,
+        height: size,
+        border: `${Math.max(1.5, size * 0.045)}px solid var(--vermilion)`,
+        borderRadius: Math.max(2, size * 0.06),
+        color: "var(--vermilion)",
+        background: "color-mix(in srgb, var(--vermilion) 6%, transparent)",
+        boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--vermilion) 28%, transparent)",
+        transform: shouldAnimate ? undefined : `rotate(${rotate}deg)`,
+      }}
+      aria-hidden="true"
+    >
+      <span
         style={{
-          borderColor: "var(--border-gold)",
-          background: "var(--gold-soft)",
+          fontSize: size * 0.56,
+          lineHeight: 1,
+          fontWeight: 700,
+          fontFamily: '"Noto Serif CJK SC", "Songti SC", Georgia, serif',
         }}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <rect
-            x="2.5"
-            y="2.5"
-            width="19"
-            height="19"
-            rx="2"
-            stroke="var(--gold)"
-            strokeWidth="1.25"
-          />
-          <circle
-            cx="12"
-            cy="12"
-            r="5.2"
-            stroke="var(--ink)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M14.8 14.8L18.5 18.5"
-            stroke="var(--jade)"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="12" r="1.4" fill="var(--gold)" />
-        </svg>
+        {label}
       </span>
-      <span className="flex items-baseline gap-1.5">
-        <span className="font-ui text-base font-semibold tracking-[0.18em] uppercase">
-          QI
-        </span>
-        {!compact && (
-          <span
-            className="font-editorial text-sm italic"
-            style={{ color: "var(--gold)" }}
-          >
-            气
-          </span>
-        )}
+    </span>
+  );
+
+  if (!shouldAnimate) return inner;
+
+  return (
+    <motion.span
+      className="inline-block"
+      initial={{ scale: 1.55, rotate: rotate - 11, opacity: 0 }}
+      whileInView={{ scale: 1, rotate, opacity: 0.92 }}
+      viewport={{ once: true, amount: 0.35 }}
+      transition={{
+        type: "spring",
+        stiffness: 290,
+        damping: 20,
+        delay,
+      }}
+    >
+      {inner}
+    </motion.span>
+  );
+}
+
+export function VerifiedSeal({ label = "Sealed" }: { label?: string }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 text-xs font-medium"
+      style={{ color: "var(--vermilion)" }}
+    >
+      <span
+        className="inline-flex h-4 w-4 items-center justify-center rounded-[2px] border text-[10px] font-bold leading-none"
+        style={{
+          borderColor: "var(--vermilion)",
+          background: "var(--vermilion-soft)",
+        }}
+        aria-hidden="true"
+      >
+        气
       </span>
+      <span>{label}</span>
     </span>
   );
 }
@@ -70,55 +118,16 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to parchment light theme" : "Switch to obsidian dark theme"}
-      title={theme === "dark" ? "Parchment Light" : "Obsidian Dark"}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${className}`}
+      aria-label={theme === "dark" ? "Switch to parchment light theme" : "Switch to ink dark theme"}
+      title={theme === "dark" ? "Parchment Light" : "Ink Dark"}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-[6px] border transition-colors cursor-pointer ${className}`}
       style={{
         borderColor: "var(--border)",
-        background: "var(--bg-subtle)",
+        background: "transparent",
         color: "var(--ink)",
       }}
     >
       {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
-  );
-}
-
-export function HighlightPill({
-  children,
-  tone = "gold",
-}: {
-  children: React.ReactNode;
-  tone?: "gold" | "jade" | "crimson";
-}) {
-  const bg =
-    tone === "jade"
-      ? "var(--jade-soft)"
-      : tone === "crimson"
-      ? "var(--crimson-soft)"
-      : "var(--gold-soft)";
-  const border =
-    tone === "jade"
-      ? "var(--jade)"
-      : tone === "crimson"
-      ? "var(--crimson)"
-      : "var(--gold)";
-
-  return (
-    <span className="relative isolate inline-block px-2 py-0.5 mx-0.5 font-medium" style={{ color: "var(--ink)" }}>
-      <motion.span
-        initial={{ scaleX: 0, opacity: 0 }}
-        whileInView={{ scaleX: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ type: "spring", stiffness: 220, damping: 24, delay: 0.1 }}
-        style={{
-          originX: 0,
-          background: bg,
-          borderColor: border,
-        }}
-        className="absolute inset-0 z-0 rounded-sm border-b"
-      />
-      <span className="relative z-10">{children}</span>
-    </span>
   );
 }

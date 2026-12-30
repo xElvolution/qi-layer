@@ -2,103 +2,64 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Bot, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PREVIEW_AGENTS, formatUsd } from "@/lib/data";
+import { VerifiedSeal } from "@/components/BrandMark";
 
 export default function AgentsPage() {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-ui text-2xl font-semibold tracking-tight">
-            Zero-Trust AI Agents
-          </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-            Autonomous traders operating strictly inside ML-DSA-65 signed Policy Manifests. They never hold custody of your funds.
-          </p>
-        </div>
-        <span
-          className="rounded-full border px-3 py-1 text-xs font-code"
-          style={{
-            borderColor: "var(--border-gold)",
-            background: "var(--gold-soft)",
-            color: "var(--gold)",
-          }}
-        >
-          Sample Preview Data
-        </span>
+    <div className="max-w-5xl space-y-12">
+      <div className="space-y-3">
+        <VerifiedSeal label="ML-DSA-65 signed policies · Preview" />
+        <h1 className="font-display text-[2.8rem] leading-[0.94] sm:text-[3.8rem]">
+          Trading Agents
+        </h1>
+        <p className="max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
+          Every agent operates under an explicit post-quantum policy manifest verified on X Layer. Agents trade within signed caps and never hold custody.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
         {PREVIEW_AGENTS.map((agent) => (
-          <Link
-            key={agent.id}
-            href={`/app/agents/${agent.id}`}
-            className="placard group flex flex-col justify-between rounded-xl p-5 space-y-5 transition-all hover:border-[var(--jade)]"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="flex h-9 w-9 items-center justify-center rounded-lg"
-                  style={{ background: "var(--jade-soft)", color: "var(--jade)" }}
-                >
-                  <Bot className="h-4 w-4" />
-                </span>
-                <span
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-code"
-                  style={{ background: "var(--gold-soft)", color: "var(--gold)" }}
-                >
-                  <ShieldCheck className="h-3 w-3" />
-                  ML-DSA-65 · {agent.status}
-                </span>
-              </div>
-
-              <div>
-                <h2 className="font-ui text-lg font-semibold">{agent.name}</h2>
-                <div className="text-[11px] font-code" style={{ color: "var(--ink-faint)" }}>
-                  {agent.codename} · Policy {agent.manifest.policyId}
+          <div key={agent.id} className="py-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-xl space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="font-display text-[1.75rem] leading-tight">
+                    {agent.name}
+                  </h2>
+                  <VerifiedSeal label={agent.manifest.signerScheme} />
+                </div>
+                <p className="text-[15px] leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                  {agent.strategy}
+                </p>
+                <div className="text-xs" style={{ color: "var(--ink-faint)" }}>
+                  Max trade {formatUsd(agent.manifest.maxTradeUsd)} · Daily loss cap {agent.manifest.dailyLossLimitPct}% · {agent.copiers} copiers
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                {agent.strategy}
-              </p>
-            </div>
-
-            <div className="space-y-3 border-t pt-4" style={{ borderColor: "var(--border)" }}>
-              <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="flex flex-wrap items-end gap-8 lg:flex-nowrap lg:text-right">
                 <div>
-                  <div className="text-[10px] font-code uppercase" style={{ color: "var(--ink-faint)" }}>
-                    30d PnL
-                  </div>
-                  <div className="font-code font-semibold" style={{ color: "var(--jade)" }}>
+                  <div className="font-display text-2xl leading-none" style={{ color: "var(--vermilion)" }}>
                     +{agent.pnl30dPct}%
                   </div>
+                  <div className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>30d return</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-code uppercase" style={{ color: "var(--ink-faint)" }}>
-                    Max Cap
-                  </div>
-                  <div className="font-code font-semibold">
-                    {formatUsd(agent.manifest.maxTradeUsd)}
-                  </div>
+                  <div className="font-display text-2xl leading-none">{agent.winRatePct}%</div>
+                  <div className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>Win rate</div>
                 </div>
-                <div>
-                  <div className="text-[10px] font-code uppercase" style={{ color: "var(--ink-faint)" }}>
-                    Daily Loss
-                  </div>
-                  <div className="font-code font-semibold">
-                    {agent.manifest.dailyLossLimitPct}%
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs font-medium" style={{ color: "var(--ink)" }}>
-                <span>Inspect Policy Manifest</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                <Link
+                  href={`/app/agents/${agent.id}`}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-85"
+                  style={{ background: "var(--ink)", color: "var(--bg-paper)" }}
+                >
+                  Inspect Policy
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
     </div>
