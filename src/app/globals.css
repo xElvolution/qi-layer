@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #060608;
+  --bg-elevated: #0c0d11;
+  --bg-card: #111319;
+  --bg-card-hover: #161922;
+  --bg-subtle: rgba(255, 255, 255, 0.035);
+  --ink: #f4efe6;
+  --ink-muted: #9e988c;
+  --ink-faint: #676259;
+  --gold: #d6b25e;
+  --gold-bright: #f2d28b;
+  --gold-soft: rgba(214, 178, 94, 0.14);
+  --jade: #2ec492;
+  --jade-soft: rgba(46, 196, 146, 0.14);
+  --crimson: #e05a52;
+  --crimson-soft: rgba(224, 90, 82, 0.14);
+  --border: rgba(244, 239, 230, 0.09);
+  --border-gold: rgba(214, 178, 94, 0.24);
+  --shadow-museum: 0 24px 80px rgba(0, 0, 0, 0.65);
+  --stage-glow: radial-gradient(ellipse 65% 45% at 50% 60%, rgba(214, 178, 94, 0.14), rgba(46, 196, 146, 0.06) 45%, transparent 75%);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5f0e6;
+  --bg-elevated: #ede6d8;
+  --bg-card: #faf7f0;
+  --bg-card-hover: #ffffff;
+  --bg-subtle: rgba(21, 19, 16, 0.04);
+  --ink: #151310;
+  --ink-muted: #595348;
+  --ink-faint: #847c6f;
+  --gold: #9a7220;
+  --gold-bright: #7d5a12;
+  --gold-soft: rgba(154, 114, 32, 0.13);
+  --jade: #147a59;
+  --jade-soft: rgba(20, 122, 89, 0.12);
+  --crimson: #b53531;
+  --crimson-soft: rgba(181, 53, 49, 0.11);
+  --border: rgba(21, 19, 16, 0.11);
+  --border-gold: rgba(154, 114, 32, 0.3);
+  --shadow-museum: 0 20px 60px rgba(21, 19, 16, 0.09);
+  --stage-glow: radial-gradient(ellipse 65% 45% at 50% 60%, rgba(154, 114, 32, 0.14), rgba(20, 122, 89, 0.06) 45%, transparent 75%);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.font-code {
+  font-family: var(--font-mono);
+}
+
+/* Archival hairline grid background */
+.museum-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Museum placard styling */
+.placard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-museum);
+}
+
+.placard-gold {
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-museum);
+}
+
+/* Subtle selection */
+::selection {
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
