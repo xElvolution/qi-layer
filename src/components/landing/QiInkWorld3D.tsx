@@ -1836,9 +1836,97 @@ function AtmosphericParticles({ stateRef, isMobile }: { stateRef: React.MutableR
   );
 }
 
+
+/* ============================================================================
+   INK-WASH FLOOR: blends into mist, fades out as the storm begins
+============================================================================ */
+function InkWashFloor({
+  stateRef,
+  dark,
+  isMobile,
+}: {
+  stateRef: React.MutableRefObject<WorldScrollState>;
+  dark: boolean;
+  isMobile: boolean;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const matRef = useRef<(THREE.Material & { opacity: number; transparent: boolean; depthWrite: boolean }) | null>(null);
+
+  useFrame(() => {
+    const t = stateRef.current.progress;
+    const storm = THREE.MathUtils.smoothstep(t, 0.72, 0.82);
+    const opacity = 1 - storm;
+    const m = matRef.current;
+    if (m) {
+      m.transparent = true;
+      m.opacity = opacity;
+      m.depthWrite = opacity > 0.98;
+    }
+    if (meshRef.current) meshRef.current.visible = opacity > 0.01;
+  });
+
+  return (
+    <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -86]}>
+      <planeGeometry args={[120, 260]} />
+      <MeshReflectorMaterial
+        ref={matRef as never}
+        blur={[400, 120]}
+        resolution={isMobile ? 128 : 256}
+        mixBlur={1}
+        mixStrength={dark ? 0.22 : 0.12}
+        roughness={0.92}
+        depthScale={0.2}
+        minDepthThreshold={0.4}
+        maxDepthThreshold={1.4}
+        color={dark ? "#12110f" : "#cfc1a6"}
+        metalness={0.04}
+        mirror={0.08}
+        transparent
+        opacity={1}
+      />
+    </mesh>
+  );
+}
+
 /* ============================================================================
    10. MAIN EXPORTED CANVAS
 ============================================================================ */
+
+function BottomMistVeil({
+  stateRef,
+  dark,
+}: {
+  stateRef: React.MutableRefObject<WorldScrollState>;
+  dark: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  });
+  const paint = () => {
+    if (!ref.current) return;
+    const storm = THREE.MathUtils.smoothstep(stateRef.current.progress, 0.70, 0.86);
+    const paper = dark ? [13, 12, 11] : [229, 215, 188];
+    const stormCol = [5, 11, 9];
+    const c = paper.map((v, i) => Math.round(v + (stormCol[i] - v) * storm)).join(",");
+    ref.current.style.background =
+      "linear-gradient(to top, rgba(" + c + ",0.94) 0%, rgba(" + c + ",0.55) 40%, rgba(" + c + ",0) 100%)";
+  };
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[26vh]"
+    />
+  );
+}
+
 export function QiInkWorld3D({
   stateRef,
   dark,
@@ -1850,6 +1938,7 @@ export function QiInkWorld3D({
 }) {
   return (
     <div className="fixed inset-0 z-0 h-screen w-screen overflow-hidden pointer-events-none">
+      <BottomMistVeil stateRef={stateRef} dark={dark} />
       <Canvas
         dpr={isMobile ? [1, 1.25] : [1, 1.5]}
         camera={{ fov: 46, near: 0.1, far: 260, position: [0, 2.7, 24.5] }}
@@ -1865,23 +1954,8 @@ export function QiInkWorld3D({
 
         <CameraAndAtmosphere stateRef={stateRef} />
 
-        {/* Glossy Dark-Ink Reflective Courtyard & Imperial Canal Floor */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -86]}>
-          <planeGeometry args={[120, 260]} />
-          <MeshReflectorMaterial
-            blur={[260, 80]}
-            resolution={isMobile ? 256 : 512}
-            mixBlur={1.0}
-            mixStrength={0.85}
-            roughness={0.58}
-            depthScale={0.5}
-            minDepthThreshold={0.4}
-            maxDepthThreshold={1.35}
-            color={dark ? "#0b0d0c" : "#1b1815"}
-            metalness={0.18}
-            mirror={0.35}
-          />
-        </mesh>
+        {/* Ink-wash courtyard floor that blends into the mist and fades before the storm */}
+        <InkWashFloor stateRef={stateRef} dark={dark} isMobile={isMobile} />
 
         {/* Ink-silhouette scholars standing in mist, looking up at the brush glyph */}
         <InkScholars stateRef={stateRef} dark={dark} />
@@ -1889,7 +1963,6 @@ export function QiInkWorld3D({
         <InkShatterAndPetals stateRef={stateRef} dark={dark} isMobile={isMobile} />
 
         {/* 1,072 Instanced Sumi-e Ink Fragments of 气 (Hero -> Shatter -> Stream -> Finale) */}
-        <QiInkFragments stateRef={stateRef} isMobile={isMobile} />
 
         {/* 3D Layered Sumi-e Ink-Wash Mountain Ranges */}
         <SumiMountainRange stateRef={stateRef} />
@@ -1901,7 +1974,6 @@ export function QiInkWorld3D({
         <FinaleStormAndMonument stateRef={stateRef} />
 
         {/* Floating Ink Dust & Storm Embers */}
-        <AtmosphericParticles stateRef={stateRef} isMobile={isMobile} />
 
         {/* Selective Bloom + Subtle Cinema Vignette */}
         <EffectComposer multisampling={0}>

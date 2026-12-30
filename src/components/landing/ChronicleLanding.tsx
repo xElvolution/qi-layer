@@ -11,6 +11,7 @@ import { ChevronDown, ArrowRight } from "lucide-react";
 import { useTheme } from "@/components/Providers";
 import { RedSealStamp } from "@/components/BrandMark";
 import { LandingNav } from "@/components/landing/LandingNav";
+import { ChronicleAfterword } from "@/components/landing/ChronicleAfterword";
 import type { WorldScrollState } from "@/components/landing/QiInkWorld3D";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -125,7 +126,7 @@ export function ChronicleLanding() {
     window.addEventListener("mousemove", onMove, { passive: true });
 
     const onScrollFooter = () => {
-      const ft = document.getElementById("monumental-footer");
+      const ft = document.getElementById("chronicle-afterword") ?? document.getElementById("monumental-footer");
       if (!ft) return;
       setFooterVisible(ft.getBoundingClientRect().top < window.innerHeight * 0.85);
     };
@@ -286,9 +287,14 @@ export function ChronicleLanding() {
         {/* FINALE OVERLAY (0.80 -> 1.00): Gold & Jade Storm + Core / Mind / Pulse + CTA */}
         {finaleOpacity > 0.02 && (
           <div
-            className="pointer-events-auto mx-auto w-full max-w-[1440px] pb-4 text-center transition-opacity duration-200"
+            className="pointer-events-auto relative mx-auto w-full max-w-[1440px] pb-4 text-center transition-opacity duration-200"
             style={{ opacity: finaleOpacity }}
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[-24px] -bottom-10 -top-16 -z-10 sm:hidden"
+              style={{ background: "linear-gradient(to top, rgba(6,12,10,0.88) 0%, rgba(6,12,10,0.62) 55%, rgba(6,12,10,0) 100%)" }}
+            />
             <h2 className="font-display text-[44px] leading-[0.96] tracking-[-0.04em] text-[#f8f2e6] sm:text-[68px] lg:text-[84px]">
               The Age of <span style={{ color: "#f5c24c" }}>Qi</span>
             </h2>
@@ -349,120 +355,7 @@ export function ChronicleLanding() {
         <div id="chronicle-finale" className="absolute top-[88%] h-1 w-full" />
       </div>
 
-      {/* MONUMENTAL INK FOOTER (Solid silk parchment / ink-black surface sliding over the 3D world) */}
-      <footer
-        id="monumental-footer"
-        className="relative z-30 border-t"
-        style={{
-          background: "var(--bg-paper)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="mx-auto max-w-[1440px] px-6 pt-16 pb-10 sm:px-12 lg:px-16 lg:pt-20">
-          {/* Closing CTA Band */}
-          <div
-            className="flex flex-col items-start justify-between gap-6 border-b pb-10 lg:flex-row lg:items-end"
-            style={{ borderColor: "var(--border)" }}
-          >
-            <div>
-              <h2
-                className="font-display text-[40px] leading-[0.98] tracking-[-0.04em] sm:text-[58px]"
-                style={{ color: "var(--ink)" }}
-              >
-                Ready to seal <span style={{ color: "var(--vermilion)" }}>your vault?</span>
-              </h2>
-              <p className="mt-3 max-w-xl text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                Verify real ML-DSA-65 and SLH-DSA post-quantum signatures live on X Layer Mainnet, configure your agent rules, and explore sovereign vaults.
-              </p>
-            </div>
-            <div className="flex items-center gap-4">
-              <RedSealStamp size={46} label="气" rotate={-4} />
-              <Link
-                href="/app"
-                className="inline-flex items-center gap-2 rounded-[6px] px-7 py-3.5 text-[15px] font-semibold text-[#faf5ea] transition-opacity hover:opacity-90"
-                style={{ background: "var(--vermilion)" }}
-              >
-                Open App
-              </Link>
-            </div>
-          </div>
-
-          {/* 4 Editorial Link Columns */}
-          <div className="grid grid-cols-2 gap-8 py-10 sm:grid-cols-3 lg:grid-cols-4">
-            <div>
-              <div className="text-[15px] font-bold" style={{ color: "var(--ink)" }}>
-                Chronicle
-              </div>
-              <ul className="mt-4 space-y-2.5 text-[15px]" style={{ color: "var(--ink-muted)" }}>
-                <li><a href="#chronicle-top" className="hover:opacity-70">The Courtyard of Qi</a></li>
-                <li><a href="#chronicle-city" className="hover:opacity-70">The Walled City</a></li>
-                <li><a href="#chronicle-finale" className="hover:opacity-70">The Age of Qi</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <div className="text-[15px] font-bold" style={{ color: "var(--ink)" }}>
-                Application
-              </div>
-              <ul className="mt-4 space-y-2.5 text-[15px]" style={{ color: "var(--ink-muted)" }}>
-                <li><Link href="/app/vaults" className="hover:opacity-70">Dashboard & Vaults</Link></li>
-                <li><Link href="/app/verify" className="hover:opacity-70">Live PQ Verifier</Link></li>
-                <li><Link href="/app/agents" className="hover:opacity-70">Agents & Create</Link></li>
-                <li><Link href="/app/arena" className="hover:opacity-70">Arena Leaderboard</Link></li>
-              </ul>
-            </div>
-
-            <div>
-              <div className="text-[15px] font-bold" style={{ color: "var(--ink)" }}>
-                Security
-              </div>
-              <ul className="mt-4 space-y-2.5 text-[15px]" style={{ color: "var(--ink-muted)" }}>
-                <li><Link href="/app/verify" className="hover:opacity-70">SLH-DSA-SHA2-128s Seal</Link></li>
-                <li><Link href="/app/verify" className="hover:opacity-70">ML-DSA-65 Agent Seal</Link></li>
-                <li><Link href="/app/vaults" className="hover:opacity-70">Quantum Freeze</Link></li>
-                <li><Link href="/app/agents" className="hover:opacity-70">Signed Rule Scrolls</Link></li>
-              </ul>
-            </div>
-
-            <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-              <div className="text-[15px] font-bold" style={{ color: "var(--ink)" }}>
-                Network
-              </div>
-              <p className="mt-4 text-[15px] leading-[1.6]" style={{ color: "var(--ink-muted)" }}>
-                Built natively for X Layer Mainnet (Chain 196). Live post-quantum precompile verification without leaving the chain.
-              </p>
-            </div>
-          </div>
-
-          {/* Monumental Full-Bleed Animated QI Wordmark */}
-          <div
-            className="flex items-end justify-between border-t pt-8"
-            style={{ borderColor: "var(--border)" }}
-          >
-            <div className="flex items-baseline gap-2 sm:gap-5">
-              {["Q", "I"].map((letter, i) => (
-                <motion.span
-                  key={letter}
-                  initial={false}
-                  whileHover={reduced ? undefined : { y: -8 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="font-display inline-block select-none text-[28vw] leading-[0.9] sm:text-[20vw] lg:text-[14.5rem]"
-                  style={{ color: i === 1 ? "var(--vermilion)" : "var(--ink)" }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
-            </div>
-
-            <div className="flex flex-col items-end gap-4 pb-3 sm:pb-6">
-              <RedSealStamp size={64} label="气" rotate={-5} delay={0.25} />
-              <p className="text-right text-sm" style={{ color: "var(--ink-faint)" }}>
-                QI Protocol · X Layer Mainnet
-              </p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <ChronicleAfterword />
     </div>
   );
 }
