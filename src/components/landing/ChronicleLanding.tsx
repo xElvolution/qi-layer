@@ -154,6 +154,19 @@ export function ChronicleLanding() {
   const inStorm = progress > 0.74;
 
   const activeBeat = BEATS.find((b) => progress >= b.start && progress <= b.end);
+  const beatFade = activeBeat
+    ? Math.min(
+        1,
+        Math.max(0, (progress - activeBeat.start) / 0.03),
+        // fade out early: text is gone by ~55% of the beat so the scene plays clear
+        Math.max(
+          0,
+          (activeBeat.start + (activeBeat.end - activeBeat.start) * 0.55 - progress) /
+            ((activeBeat.end - activeBeat.start) * 0.2)
+        )
+      )
+    : 0;
+  const beatEase = beatFade * beatFade * (3 - 2 * beatFade);
 
   return (
     <div className="relative min-h-screen" style={{ color: "var(--ink)" }}>
@@ -243,17 +256,15 @@ export function ChronicleLanding() {
 
         {/* MID-FLIGHT BEAT CAPTIONS (plain English, no cards, no number prefixes) */}
         {activeBeat && (
-          <div className="relative mx-auto w-full max-w-[1440px] pb-6">
-            {/* Soft paper wash so the caption stays readable over the city */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-40 -top-56 bottom-[-8rem] w-[min(96vw,1100px)]"
-              style={{
-                background: dark
-                  ? "radial-gradient(ellipse at 22% 70%, rgba(13,12,11,0.82) 0%, rgba(13,12,11,0.55) 42%, rgba(13,12,11,0) 72%)"
-                  : "radial-gradient(ellipse at 22% 70%, rgba(229,215,188,0.92) 0%, rgba(229,215,188,0.66) 42%, rgba(229,215,188,0) 72%)",
-              }}
-            />
+          <div
+            className="relative mx-auto w-full max-w-[1440px] pb-6"
+            style={{
+              opacity: beatEase,
+              transform: `translateY(${(1 - beatEase) * 18}px)`,
+              filter: `blur(${(1 - beatEase) * 6}px)`,
+            }}
+          >
+            
             <div className="relative max-w-xl">
               <h2
                 className="font-display text-[36px] leading-[0.98] tracking-[-0.04em] sm:text-[54px] lg:text-[64px]"
