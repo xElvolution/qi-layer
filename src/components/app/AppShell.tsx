@@ -11,6 +11,7 @@ import {
   Lock,
   Menu,
   Settings,
+  ShieldCheck,
   Trophy,
   Wallet,
   X,
@@ -23,7 +24,8 @@ import { BrandMark, ThemeToggle, VerifiedSeal } from "@/components/BrandMark";
 import { AppOnboarding } from "@/components/app/AppOnboarding";
 
 const NAV_ITEMS = [
-  { label: "Vaults", href: "/app/vaults", icon: Lock },
+  { label: "Dashboard", href: "/app/vaults", icon: Lock },
+  { label: "Verify PQ", href: "/app/verify", icon: ShieldCheck },
   { label: "Agents", href: "/app/agents", icon: Bot },
   { label: "Arena", href: "/app/arena", icon: Trophy },
   { label: "Pulse", href: "/app/pulse", icon: Flame },

@@ -3,24 +3,31 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { BrandMark, ThemeToggle } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/BrandMark";
 
 const LINKS = [
-  { label: "Chronicle", href: "#era-seals" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Security", href: "#security" },
+  { label: "Chronicle", href: "#chronicle-top" },
+  { label: "How it works", href: "#chronicle-city" },
+  { label: "Security", href: "#chronicle-finale" },
 ];
 
-export function LandingNav() {
+export function LandingNav({ onDarkSky = false }: { onDarkSky?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [onDarkFinale, setOnDarkFinale] = useState(false);
+  const [scrolledDark, setScrolledDark] = useState(false);
 
   useEffect(() => {
     const update = () => {
-      const finale = document.getElementById("era-qi");
-      if (!finale) return;
-      const rect = finale.getBoundingClientRect();
-      setOnDarkFinale(rect.top <= 44 && rect.bottom >= 44);
+      const footer = document.getElementById("monumental-footer");
+      if (!footer) return;
+      const rect = footer.getBoundingClientRect();
+      // While inside the storm finale (just above footer), use ivory ink
+      const track = document.getElementById("scroll-journey");
+      if (track) {
+        const tr = track.getBoundingClientRect();
+        const total = Math.max(1, tr.height - window.innerHeight);
+        const p = Math.min(1, Math.max(0, -tr.top / total));
+        setScrolledDark(p > 0.72 && rect.top > 72);
+      }
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -31,15 +38,19 @@ export function LandingNav() {
     };
   }, []);
 
-  const fg = onDarkFinale ? "#f8f2e6" : "var(--ink)";
-  const btnBg = onDarkFinale ? "#f8f2e6" : "var(--ink)";
-  const btnFg = onDarkFinale ? "#0a0a0a" : "var(--bg-paper)";
+  const lightText = onDarkSky || scrolledDark;
+  const fg = lightText ? "#f8f2e6" : "var(--ink)";
+  const btnBg = lightText ? "#f5c24c" : "var(--ink)";
+  const btnFg = lightText ? "#0a0a0a" : "var(--bg-paper)";
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 transition-colors duration-300">
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-6 sm:px-12 lg:px-16">
         <Link href="/" className="focus:outline-none">
-          <span style={{ color: fg }} className="font-display text-[30px] leading-none tracking-[-0.045em]">
+          <span
+            style={{ color: fg }}
+            className="font-display text-[30px] leading-none tracking-[-0.045em]"
+          >
             QI
           </span>
         </Link>
@@ -55,7 +66,7 @@ export function LandingNav() {
               {item.label}
             </a>
           ))}
-          <ThemeToggle className={onDarkFinale ? "!border-white/25 !text-[#f8f2e6]" : ""} />
+          <ThemeToggle className={lightText ? "!border-white/25 !text-[#f8f2e6]" : ""} />
           <Link
             href="/app"
             className="inline-flex items-center justify-center rounded-[6px] px-5 py-2.5 text-[15px] font-semibold transition-opacity hover:opacity-85"
@@ -66,7 +77,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2.5 md:hidden">
-          <ThemeToggle className={onDarkFinale ? "!border-white/25 !text-[#f8f2e6]" : ""} />
+          <ThemeToggle className={lightText ? "!border-white/25 !text-[#f8f2e6]" : ""} />
           <Link
             href="/app"
             className="inline-flex items-center justify-center rounded-[6px] px-3.5 py-2 text-sm font-semibold"
@@ -80,7 +91,7 @@ export function LandingNav() {
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border cursor-pointer"
             style={{
-              borderColor: onDarkFinale ? "rgba(255,255,255,0.25)" : "var(--border)",
+              borderColor: lightText ? "rgba(255,255,255,0.25)" : "var(--border)",
               color: fg,
             }}
           >
